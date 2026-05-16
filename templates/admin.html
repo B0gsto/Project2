@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Canis Care Booking Queue</title>
+    <style>
+      :root {
+        --bg: oklch(96% 0.018 92);
+        --surface: oklch(99% 0.012 92);
+        --ink: oklch(23% 0.036 76);
+        --muted: oklch(48% 0.032 76);
+        --line: oklch(84% 0.027 88);
+        --accent: oklch(48% 0.108 158);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Avenir Next, Trebuchet MS, Verdana, sans-serif;
+      }
+
+      main {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 36px 0;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: end;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-family: Georgia, Cambria, serif;
+        font-size: clamp(38px, 7vw, 72px);
+        line-height: 0.98;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      button,
+      select {
+        min-height: 40px;
+        border-radius: 7px;
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        padding: 0 14px;
+        background: var(--accent);
+        color: oklch(99% 0.01 158);
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .logout {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+
+      .queue {
+        display: grid;
+        gap: 14px;
+      }
+
+      .booking {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: center;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      img {
+        width: 96px;
+        height: 96px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid var(--line);
+      }
+
+      .dog {
+        font-size: 20px;
+        font-weight: 950;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        margin: 6px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .notes {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .status-form {
+        display: flex;
+        gap: 8px;
+      }
+
+      select {
+        border: 1px solid var(--line);
+        background: oklch(100% 0.006 92);
+        padding: 0 10px;
+      }
+
+      .empty {
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        padding: 40px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 820px) {
+        header,
+        .booking,
+        .status-form {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+
+        img {
+          width: 100%;
+          height: auto;
+          aspect-ratio: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Booking queue</h1>
+          <p>Signed in as admin.</p>
+        </div>
+        <form method="post" action="{{ url_for('admin_logout') }}">
+          <button class="logout" type="submit">Logout</button>
+        </form>
+      </header>
+
+      <section class="queue">
+        {% for booking in bookings %}
+          <article class="booking">
+            <a href="{{ url_for('image', blob_name=booking.original_blob) }}" target="_blank" rel="noreferrer">
+              <img src="{{ url_for('image', blob_name=booking.thumbnail_blob) }}" alt="{{ booking.dog_name }}" />
+            </a>
+            <div>
+              <div class="dog">{{ booking.dog_name }}</div>
+              <div class="meta">
+                <span>{{ booking.appointment_date }} at {{ booking.appointment_time }}-{{ booking.appointment_end_time }}</span>
+                <span>{{ booking.email }}</span>
+                <span>{{ booking.status }}</span>
+              </div>
+              <div class="notes">Appointment length: 1 hour</div>
+            </div>
+            <form class="status-form" method="post" action="{{ url_for('update_booking_status', booking_id=booking.id) }}">
+              <select name="status">
+                {% for status in statuses %}
+                  <option value="{{ status }}" {% if status == booking.status %}selected{% endif %}>{{ status }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit">Update</button>
+            </form>
+          </article>
+        {% else %}
+          <div class="empty">No bookings yet.</div>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>

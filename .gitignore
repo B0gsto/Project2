@@ -1,0 +1,11 @@
+__pycache__/
+.python_packages/
+.venv/
+venv/
+env/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+local.settings.json
+app.zip

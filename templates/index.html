@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Canis Care Appointments</title>
+    <style>
+      :root {
+        --bg: oklch(96% 0.018 92);
+        --surface: oklch(99% 0.012 92);
+        --ink: oklch(23% 0.036 76);
+        --muted: oklch(48% 0.032 76);
+        --line: oklch(84% 0.027 88);
+        --accent: oklch(48% 0.108 158);
+        --accent-dark: oklch(36% 0.094 158);
+        --danger: oklch(38% 0.13 35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Avenir Next, Trebuchet MS, Verdana, sans-serif;
+      }
+
+      main {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: end;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-family: Georgia, Cambria, serif;
+        font-size: clamp(38px, 7vw, 76px);
+        line-height: 0.98;
+        letter-spacing: 0;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      a {
+        color: var(--accent-dark);
+        font-weight: 900;
+      }
+
+      .admin-link {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px 14px;
+        background: var(--surface);
+        text-decoration: none;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel,
+      .calendar {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      form {
+        display: grid;
+        gap: 14px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      input {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 10px 11px;
+        background: oklch(100% 0.006 92);
+        color: var(--ink);
+        font: inherit;
+      }
+
+      button {
+        min-height: 46px;
+        border: 0;
+        border-radius: 7px;
+        padding: 0 16px;
+        background: var(--accent);
+        color: oklch(99% 0.01 158);
+        font: inherit;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: var(--accent-dark);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.45;
+      }
+
+      .paste-zone {
+        display: grid;
+        place-items: center;
+        min-height: 128px;
+        border: 1px dashed oklch(70% 0.045 92);
+        border-radius: 8px;
+        padding: 14px;
+        background: oklch(97% 0.016 92);
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .paste-zone.is-ready {
+        border-style: solid;
+        color: var(--accent-dark);
+      }
+
+      .preview {
+        display: none;
+        width: 96px;
+        height: 96px;
+        border-radius: 8px;
+        object-fit: cover;
+        margin: 0 auto 8px;
+      }
+
+      .paste-zone.is-ready .preview {
+        display: block;
+      }
+
+      .selected-slot {
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 10px 11px;
+        background: oklch(97% 0.014 158);
+        color: var(--accent-dark);
+        font-weight: 900;
+      }
+
+      .notice,
+      .error {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-weight: 900;
+      }
+
+      .notice {
+        color: var(--accent-dark);
+        background: oklch(94% 0.035 158);
+      }
+
+      .error {
+        color: var(--danger);
+        background: oklch(94% 0.045 35);
+      }
+
+      .calendar {
+        padding: 14px;
+        overflow-x: auto;
+      }
+
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(14, minmax(116px, 1fr));
+        gap: 10px;
+        min-width: 1640px;
+      }
+
+      .day {
+        display: grid;
+        gap: 8px;
+        align-content: start;
+      }
+
+      .day-title {
+        min-height: 36px;
+        display: grid;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 950;
+      }
+
+      .slot {
+        width: 100%;
+        min-height: 58px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: oklch(100% 0.006 92);
+        color: var(--ink);
+        padding: 8px;
+        text-align: left;
+      }
+
+      .slot:hover {
+        border-color: var(--accent);
+        background: oklch(96% 0.02 158);
+        color: var(--accent-dark);
+      }
+
+      .slot[disabled] {
+        background: oklch(91% 0.012 82);
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+
+      .slot.is-selected {
+        border-color: var(--accent-dark);
+        background: var(--accent);
+        color: oklch(99% 0.01 158);
+      }
+
+      .slot-time {
+        display: block;
+        font-weight: 950;
+      }
+
+      .slot-state {
+        display: block;
+        margin-top: 3px;
+        font-size: 12px;
+      }
+
+      @media (max-width: 880px) {
+        header,
+        .layout {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Dog appointments</h1>
+          <p>Pick an open 1-hour slot between 09:00 and 17:00.</p>
+        </div>
+        <a class="admin-link" href="{{ url_for('admin') }}">Admin</a>
+      </header>
+
+      <div class="layout">
+        <section class="panel">
+          {% if request.args.get("booked") %}
+            <div class="notice">Appointment booked.</div>
+          {% endif %}
+          {% if error %}
+            <div class="error">{{ error }}</div>
+          {% endif %}
+
+          <form action="{{ url_for('create_booking') }}" method="post" enctype="multipart/form-data">
+            <div>
+              <label for="dog_name">Dog name</label>
+              <input id="dog_name" name="dog_name" maxlength="80" required />
+            </div>
+
+            <div>
+              <label for="email">Owner email</label>
+              <input id="email" name="email" type="email" maxlength="120" required />
+            </div>
+
+            <div>
+              <label for="dog_photo">Dog image</label>
+              <input id="dog_photo" name="dog_photo" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,image/*" />
+              <input id="pasted_image" name="pasted_image" type="hidden" />
+            </div>
+
+            <div id="pasteZone" class="paste-zone" tabindex="0">
+              <div>
+                <img id="preview" class="preview" alt="" />
+                <strong>Paste image here</strong>
+                <p>Or use the file picker.</p>
+              </div>
+            </div>
+
+            <input id="appointment_date" name="appointment_date" type="hidden" required />
+            <input id="appointment_time" name="appointment_time" type="hidden" required />
+
+            <div>
+              <label>Selected appointment</label>
+              <div id="selectedSlot" class="selected-slot">Choose a slot from the calendar.</div>
+            </div>
+
+            <button id="submitButton" type="submit" disabled>Book appointment</button>
+          </form>
+        </section>
+
+        <section class="calendar" aria-label="Appointment calendar">
+          <div class="calendar-grid">
+            {% for day in calendar_days %}
+              <div class="day">
+                <div class="day-title">{{ day.label }}</div>
+                {% for slot in day.slots %}
+                  <button
+                    class="slot"
+                    type="button"
+                    data-date="{{ day.date }}"
+                    data-label="{{ day.label }}"
+                    data-time="{{ slot.time }}"
+                    {% if slot.occupied %}disabled{% endif %}
+                  >
+                    <span class="slot-time">{{ slot.time }}-{{ slot.end }}</span>
+                    <span class="slot-state">{% if slot.occupied %}Occupied{% else %}Open{% endif %}</span>
+                  </button>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const fileInput = document.querySelector("#dog_photo");
+      const pastedInput = document.querySelector("#pasted_image");
+      const pasteZone = document.querySelector("#pasteZone");
+      const preview = document.querySelector("#preview");
+      const appointmentDate = document.querySelector("#appointment_date");
+      const appointmentTime = document.querySelector("#appointment_time");
+      const selectedSlot = document.querySelector("#selectedSlot");
+      const submitButton = document.querySelector("#submitButton");
+      const form = document.querySelector("form");
+      const slots = [...document.querySelectorAll(".slot:not([disabled])")];
+      const maxImageEdge = 1280;
+      const jpegQuality = 0.78;
+
+      for (const slot of slots) {
+        slot.addEventListener("click", () => {
+          for (const entry of slots) entry.classList.remove("is-selected");
+          slot.classList.add("is-selected");
+          appointmentDate.value = slot.dataset.date;
+          appointmentTime.value = slot.dataset.time;
+          selectedSlot.textContent = `${slot.dataset.label}, ${slot.dataset.time}`;
+          submitButton.disabled = false;
+        });
+      }
+
+      fileInput.addEventListener("change", async () => {
+        pastedInput.value = "";
+        if (fileInput.files[0]) await compactAndPreview(fileInput.files[0]);
+      });
+
+      pasteZone.addEventListener("click", () => pasteZone.focus());
+      pasteZone.addEventListener("paste", async (event) => {
+        const item = [...event.clipboardData.items].find((entry) => entry.type.startsWith("image/"));
+        if (!item) return;
+
+        event.preventDefault();
+        const file = item.getAsFile();
+        await compactAndPreview(file);
+      });
+
+      form.addEventListener("submit", async (event) => {
+        if (!pastedInput.value && fileInput.files[0]) {
+          event.preventDefault();
+          await compactAndPreview(fileInput.files[0]);
+          form.requestSubmit();
+        }
+      });
+
+      async function compactAndPreview(file) {
+        const dataUrl = await compactImage(file);
+        pastedInput.value = dataUrl;
+        fileInput.value = "";
+        preview.src = dataUrl;
+        pasteZone.classList.add("is-ready");
+      }
+
+      function compactImage(file) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => {
+            const scale = Math.min(1, maxImageEdge / Math.max(image.width, image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+
+            const context = canvas.getContext("2d");
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(image.src);
+            resolve(canvas.toDataURL("image/jpeg", jpegQuality));
+          };
+          image.onerror = () => reject(new Error("Could not read image."));
+          image.src = URL.createObjectURL(file);
+        });
+      }
+    </script>
+  </body>
+</html>
